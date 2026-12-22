@@ -1,41 +1,47 @@
 name: Build ProLink Android
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar codigo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configurar Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
-      - name: Criar estrutura Android
-        run: flutter create --platforms=android .
+      - name: Check Flutter project
+        run: |
+          flutter --version
+          test -f pubspec.yaml
+          test -d android
+          test -f android/app/build.gradle || test -f android/app/build.gradle.kts
 
-      - name: Instalar dependencias
+      - name: Install dependencies
         run: flutter pub get
 
-      - name: Compilar APK
+      - name: Build APK
         run: flutter build apk --release
 
-      - name: Guardar APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ProLink-APK
+          name: ProLink-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
