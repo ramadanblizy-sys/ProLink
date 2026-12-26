@@ -20,7 +20,7 @@ class ProLinkApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFFF5F7FA),
       ),
-      home: HomePage(),
+      home: HomeScreen(),
     );
   }
 }
