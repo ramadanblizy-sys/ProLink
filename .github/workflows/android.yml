@@ -27,17 +27,34 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Check project
+      - name: Verify project structure
         run: |
-          flutter --version
+          echo "Verificando ficheiros..."
+          ls -la
+          echo "Conteúdo de lib:"
+          ls -la lib || true
+
+          if [ ! -f lib/main.dart ]; then
+            if [ -f main.dart ]; then
+              mkdir -p lib
+              cp main.dart lib/main.dart
+            else
+              echo "ERRO: main.dart não encontrado"
+              exit 1
+            fi
+          fi
+
           test -f pubspec.yaml
           test -f lib/main.dart
 
-      - name: Generate Android folder
+      - name: Generate Android project
         run: flutter create --platforms=android .
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze
 
       - name: Build APK
         run: flutter build apk --release
